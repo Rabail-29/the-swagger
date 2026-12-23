@@ -1,4 +1,3 @@
-
 name: Deploy Swagger API to ECS
 
 on:
@@ -8,14 +7,18 @@ on:
 
 env:
   AWS_REGION: ap-southeast-2
+  AWS_ACCOUNT_ID: "555782225960"
+
   ECR_REPOSITORY: the-swagger-api
+
   ECS_CLUSTER: dev-cluster
-  ECS_SERVICE: the-swagger-api-service
+  ECS_SERVICE: the-swagger-api-service-dm04bo17
+  TASK_DEFINITION: the-swagger-api
   CONTAINER_NAME: the-swagger-api-container
 
 jobs:
   deploy:
-    name: Build & Deploy API on AWS
+    name: Build & Deploy API on AWS ECS
     runs-on: ubuntu-latest
 
     steps:
@@ -38,7 +41,7 @@ jobs:
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
         run: |
-          IMAGE=$ECR_REGISTRY/$ECR_REPOSITORY:latest
+          IMAGE=$ECR_REGISTRY/${{ env.ECR_REPOSITORY }}:latest
 
           docker build \
             -f Dockerfile.api \
@@ -52,7 +55,7 @@ jobs:
       - name: Download ECS Task Definition
         run: |
           aws ecs describe-task-definition \
-            --task-definition the-swagger-api \
+            --task-definition ${{ env.TASK_DEFINITION }} \
             --query taskDefinition \
             > task-definition-api-current.json
 
@@ -70,10 +73,14 @@ jobs:
           task-definition: ${{ steps.task-def.outputs.task-definition }}
           service: ${{ env.ECS_SERVICE }}
           cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
 
       - name: Deployment Summary
         run: |
           echo "Image: ${{ steps.build-image.outputs.image }}"
+          echo "AWS Account: ${{ env.AWS_ACCOUNT_ID }}"
+          echo "Region: ${{ env.AWS_REGION }}"
           echo "Cluster: ${{ env.ECS_CLUSTER }}"
           echo "Service: ${{ env.ECS_SERVICE }}"
+          echo "Task Definition: ${{ env.TASK_DEFINITION }}"
           echo "Container: ${{ env.CONTAINER_NAME }}"
