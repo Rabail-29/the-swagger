@@ -15,7 +15,7 @@ env:
   ECR_REPOSITORY: the-swagger-web
   ECS_CLUSTER: the-swagger-cluster
   ECS_SERVICE: swagger-web-task-d-service-znlz2dh
-  CONTAINER_NAME: the-swagger-web
+  CONTAINER_NAME: Main
 
 jobs:
   deploy:
@@ -51,7 +51,7 @@ jobs:
       - name: Download current ECS task definition
         run: |
           aws ecs describe-task-definition \
-            --task-definition the-swagger-web \
+            --task-definition swagger-web-task-d \
             --query taskDefinition \
             > task-definition-web-current.json
 
